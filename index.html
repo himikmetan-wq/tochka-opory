@@ -1538,6 +1538,10 @@ var CHAMPION_DEFAULT_ITEMS = [
   { id:'breakfast', text:'Завтрак чемпиона' }
 ];
 var CHAMPION_LOG_DAYS_BACK = 400;
+// Подтверждённая владельцем серия: по 26.11.2026 включительно — 17 дней.
+// Счёт идёт назад от сегодня/вчера; дойдя до этой даты, добавляем 17 и
+// дальше в историю не лезем. Пропуск любого дня после неё рвёт серию как обычно.
+var CHAMPION_STREAK_ANCHOR = { date:'2026-11-26', count:17 };
 
 function computeChampionStreak(items, log){
   var currentIds = items.map(function(it){ return it.id; });
@@ -1553,7 +1557,13 @@ function computeChampionStreak(items, log){
   var todayDone = dayComplete(tKey);
   var streak = 0;
   var cursor = todayDone ? today : addDays(today,-1);
-  while(dayComplete(fmtKey(cursor))){
+  while(true){
+    var ck = fmtKey(cursor);
+    if(CHAMPION_STREAK_ANCHOR && ck===CHAMPION_STREAK_ANCHOR.date){
+      streak += CHAMPION_STREAK_ANCHOR.count;
+      break;
+    }
+    if(!dayComplete(ck)) break;
     streak++;
     cursor = addDays(cursor,-1);
   }
